@@ -101,60 +101,48 @@ function updateBadges() {
     }
 }
 
-// Hero Slider
-let currentSlide = 0;
+// Hero Slider (only when hero exists)
 const slides = document.querySelectorAll('.hero-slide');
-const dots = document.querySelectorAll('.dot');
-const heroPrev = document.querySelector('.hero-prev');
-const heroNext = document.querySelector('.hero-next');
+if (slides.length > 0) {
+    let currentSlide = 0;
+    const dots = document.querySelectorAll('.dot');
+    const heroPrev = document.querySelector('.hero-prev');
+    const heroNext = document.querySelector('.hero-next');
 
-function showSlide(index) {
-    slides.forEach((slide, i) => {
-        slide.classList.toggle('active', i === index);
+    function showSlide(index) {
+        slides.forEach((slide, i) => {
+            slide.classList.toggle('active', i === index);
+        });
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === index);
+        });
+        currentSlide = index;
+    }
+
+    function nextSlide() {
+        const next = (currentSlide + 1) % slides.length;
+        showSlide(next);
+    }
+
+    function prevSlide() {
+        const prev = (currentSlide - 1 + slides.length) % slides.length;
+        showSlide(prev);
+    }
+
+    if (heroNext) heroNext.addEventListener('click', nextSlide);
+    if (heroPrev) heroPrev.addEventListener('click', prevSlide);
+    dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => showSlide(index));
     });
-    dots.forEach((dot, i) => {
-        dot.classList.toggle('active', i === index);
-    });
-    currentSlide = index;
-}
 
-function nextSlide() {
-    const next = (currentSlide + 1) % slides.length;
-    showSlide(next);
-}
-
-function prevSlide() {
-    const prev = (currentSlide - 1 + slides.length) % slides.length;
-    showSlide(prev);
-}
-
-if (heroNext) {
-    heroNext.addEventListener('click', nextSlide);
-}
-
-if (heroPrev) {
-    heroPrev.addEventListener('click', prevSlide);
-}
-
-// Dot navigation
-dots.forEach((dot, index) => {
-    dot.addEventListener('click', () => {
-        showSlide(index);
-    });
-});
-
-// Auto-play slider
-let sliderInterval = setInterval(nextSlide, 5000);
-
-// Pause on hover
-const heroSection = document.querySelector('.hero-section');
-if (heroSection) {
-    heroSection.addEventListener('mouseenter', () => {
-        clearInterval(sliderInterval);
-    });
-    heroSection.addEventListener('mouseleave', () => {
-        sliderInterval = setInterval(nextSlide, 5000);
-    });
+    let sliderInterval = setInterval(nextSlide, 5000);
+    const heroSection = document.querySelector('.hero-section');
+    if (heroSection) {
+        heroSection.addEventListener('mouseenter', () => clearInterval(sliderInterval));
+        heroSection.addEventListener('mouseleave', () => {
+            sliderInterval = setInterval(nextSlide, 5000);
+        });
+    }
 }
 
 // Tab Functionality
@@ -219,7 +207,7 @@ function showNotification(message) {
         position: fixed;
         top: 100px;
         right: 20px;
-        background: var(--text-dark);
+        background: #047857;
         color: white;
         padding: 15px 25px;
         border-radius: 4px;
@@ -291,11 +279,6 @@ galleryItems.forEach(item => {
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', () => {
-    // Set initial slide
-    if (slides.length > 0) {
-        showSlide(0);
-    }
-    
     // Add loading animation
     document.body.style.opacity = '0';
     setTimeout(() => {
